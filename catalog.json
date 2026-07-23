@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-07-24T00:00:00Z",
+  "catalog_url": "https://raw.githubusercontent.com/tikalk/adlc-spec-kit-bundle/main/catalog.json",
+  "bundles": {
+    "adlc-spec-kit": {
+      "id": "adlc-spec-kit",
+      "name": "ADLC Spec Kit Bundle",
+      "version": "1.0.0",
+      "description": "Agentic SDLC extensions and presets for upstream spec-kit. Provides git worktree workflow, TDD, EDD/evals, bug tracking, and agent-context management. Pair with adlc-team-skills for full domain workflows (architect, product, levelup, team, mission-brief).",
+      "author": "Agentic SDLC Team",
+      "repository": "https://github.com/tikalk/adlc-spec-kit-bundle",
+      "download_url": "https://github.com/tikalk/adlc-spec-kit-bundle/releases/download/{{VERSION}}/adlc-spec-kit-bundle-{{VERSION}}.zip",
+      "license": "MIT",
+      "verified": true,
+      "featured": true
+    }
+  }
+}
