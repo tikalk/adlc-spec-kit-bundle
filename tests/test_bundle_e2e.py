@@ -5,6 +5,25 @@ import shutil
 from pathlib import Path
 import pytest
 
+
+def _run(args, cwd, env=None):
+    """Run a subprocess, surfacing stdout/stderr on failure for clear diagnostics."""
+    result = subprocess.run(
+        args,
+        cwd=cwd,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise AssertionError(
+            f"Command failed ({result.returncode}): {' '.join(str(a) for a in args)}\n"
+            f"--- stdout ---\n{result.stdout}\n"
+            f"--- stderr ---\n{result.stderr}"
+        )
+    return result
+
+
 def test_bundle_installation_e2e(sandbox_project):
     """E2E Test: Verify that the adlc-spec-kit bundle can be installed cleanly."""
     bundle_repo_root = Path(__file__).parent.parent.resolve()
@@ -18,37 +37,27 @@ def test_bundle_installation_e2e(sandbox_project):
         if not os.path.exists(specify_bin):
             pytest.skip("specify CLI is not installed or available on PATH")
             
-    # Init project with opencode integration (skipping preinstalled fork bundles for testing)
-    result = subprocess.run(
-        [specify_bin, "init", ".", "--force", "--integration", "opencode"],
+    # Init project with opencode integration.
+    # --ignore-agent-tools: CI runners don't have the agent CLI (e.g. opencode) installed.
+    # SPECKIT_SKIP_BUNDLED: skip preinstalled fork bundles so the bundle install is isolated.
+    result = _run(
+        [specify_bin, "init", ".", "--force", "--ignore-agent-tools", "--integration", "opencode"],
         cwd=sandbox_project,
         env={**os.environ, "SPECKIT_SKIP_BUNDLED": "1"},
-        capture_output=True,
-        text=True,
-        check=True
     )
-    assert result.returncode == 0
     assert (sandbox_project / ".specify").exists()
 
     # 2. Add local bundle catalog
-    result = subprocess.run(
+    _run(
         [specify_bin, "bundle", "catalog", "add", str(catalog_path)],
         cwd=sandbox_project,
-        capture_output=True,
-        text=True,
-        check=True
     )
-    assert result.returncode == 0
 
     # 3. Install the adlc-spec-kit bundle using the local bundle.yml
-    result = subprocess.run(
+    _run(
         [specify_bin, "bundle", "install", str(bundle_repo_root / "bundle.yml")],
         cwd=sandbox_project,
-        capture_output=True,
-        text=True,
-        check=True
     )
-    assert result.returncode == 0
     
     # 4. Verify extensions are copied
     assert (sandbox_project / ".specify" / "extensions" / "git").exists()
