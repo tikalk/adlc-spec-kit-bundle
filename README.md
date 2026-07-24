@@ -21,12 +21,13 @@ npx skills add tikalk/adlc-team-skills -a opencode
 ## What's Included
 
 ### Extensions
-- **git** — Git workflow with branch/worktree isolation, task branches
+- **adlc-git** — Git workflow with branch/worktree isolation, task branches, DAG orchestration, and multi-repo workspace support (enhanced superset of upstream's `git`; renamed to avoid collision)
 - **tdd** — Test-driven development (RED→GREEN→REFACTOR)
 - **edd** — Evaluation-driven development with PromptFoo
 - **evals** — Evaluation criteria and test generation
-- **bug** — Bug tracking workflow
-- **agent-context** — Manages AGENTS.md/CLAUDE.md context sections
+- **adlc-agent-context** — Manages AGENTS.md/CLAUDE.md context sections, including the `team-boot`/`team-discover` directive block for the ADLC skills (renamed to avoid collision with upstream's `agent-context`)
+
+> Upstream spec-kit ships its own bundled `git`, `bug`, and `agent-context` extensions. Because the bundler always prefers the CLI's built-in copies over a bundle's, our enhanced variants use `adlc-`-prefixed ids so they install alongside upstream's without collision. `bug` is intentionally omitted — upstream's is identical.
 
 ### Presets
 - **agentic-sdlc** — Full lifecycle: specify → plan → tasks → implement → converge

@@ -59,7 +59,7 @@ If minimal (< 10 words) or empty, derive a best-effort Goal from the change shor
 
 ## Phase B: Mutating Hooks
 
-1. Before executing any deferred `git.feature` hook, inspect `.specify/extensions/git/git-config.yml`:
+1. Before executing any deferred `git.feature` hook, inspect `.specify/extensions/adlc-git/git-config.yml`:
    - If `branch_template` is configured and contains `{issue}`, resolve an issue key before running the hook.
    - Resolution order:
      1. Use explicit `GIT_BRANCH_ISSUE` if already provided.

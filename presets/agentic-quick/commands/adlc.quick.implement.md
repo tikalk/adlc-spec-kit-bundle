@@ -224,7 +224,7 @@ If a task fails:
 
 ## Per-Task Commit Messages
 
-When the git extension is installed with `after_task_execute.enabled: true`, the commit message is controlled by `auto_commit.after_task_execute.message` in `.specify/extensions/git/git-config.yml`.
+When the git extension is installed with `after_task_execute.enabled: true`, the commit message is controlled by `auto_commit.after_task_execute.message` in `.specify/extensions/adlc-git/git-config.yml`.
 
 Example:
 

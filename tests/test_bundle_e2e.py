@@ -1,9 +1,10 @@
 import os
-import json
-import subprocess
 import shutil
+import subprocess
 from pathlib import Path
 import pytest
+
+BUNDLE_ROOT = Path(__file__).parent.parent.resolve()
 
 
 def _run(args, cwd, env=None):
@@ -24,58 +25,75 @@ def _run(args, cwd, env=None):
     return result
 
 
-def test_bundle_installation_e2e(sandbox_project):
-    """E2E Test: Verify that the adlc-spec-kit bundle can be installed cleanly."""
-    bundle_repo_root = Path(__file__).parent.parent.resolve()
-    catalog_path = bundle_repo_root / "catalog.json"
-    
-    # 1. Run specify init on the project
+def _specify_bin():
     specify_bin = shutil.which("specify")
-    if not specify_bin:
-        # Fallback to current virtualenv if available
-        specify_bin = os.path.expanduser("~/dev/agentic-sdlc/agentic-sdlc-spec-kit/.venv/bin/specify")
-        if not os.path.exists(specify_bin):
-            pytest.skip("specify CLI is not installed or available on PATH")
-            
-    # Init project with opencode integration.
-    # --ignore-agent-tools: CI runners don't have the agent CLI (e.g. opencode) installed.
-    # SPECKIT_SKIP_BUNDLED: skip preinstalled fork bundles so the bundle install is isolated.
+    if specify_bin:
+        return specify_bin
+    fallback = os.path.expanduser(
+        "~/dev/agentic-sdlc/agentic-sdlc-spec-kit/.venv/bin/specify"
+    )
+    if os.path.exists(fallback):
+        return fallback
+    pytest.skip("specify CLI is not installed or available on PATH")
+
+
+def test_bundle_manifest_validates_against_upstream():
+    """E2E: the bundle manifest is well-formed and valid per the upstream CLI.
+
+    Runs `specify bundle validate` offline. Component references resolve from
+    catalogs at real install time (published release artifacts), so offline
+    validation only asserts structural + manifest correctness — which is the
+    honest guarantee a bundle repo can make in CI without published artifacts.
+    """
+    specify_bin = _specify_bin()
     result = _run(
-        [specify_bin, "init", ".", "--force", "--ignore-agent-tools", "--integration", "opencode"],
-        cwd=sandbox_project,
-        env={**os.environ, "SPECKIT_SKIP_BUNDLED": "1"},
+        [specify_bin, "bundle", "validate", "--path", str(BUNDLE_ROOT), "--offline"],
+        cwd=BUNDLE_ROOT,
     )
-    assert (sandbox_project / ".specify").exists()
+    assert "well-formed and valid" in (result.stdout + result.stderr)
 
-    # 2. Add local bundle catalog
-    _run(
-        [specify_bin, "bundle", "catalog", "add", str(catalog_path)],
-        cwd=sandbox_project,
+
+def test_bundle_component_sources_exist():
+    """Every component `source` declared in bundle.yml must exist on disk."""
+    import yaml
+
+    manifest = yaml.safe_load((BUNDLE_ROOT / "bundle.yml").read_text())
+    provides = manifest["provides"]
+
+    for kind in ("extensions", "presets"):
+        for component in provides.get(kind, []):
+            source = BUNDLE_ROOT / component["source"]
+            assert source.exists(), f"missing source dir for {component['id']}: {source}"
+
+    # Extensions carry their own manifest; presets carry preset.yml.
+    for ext in provides.get("extensions", []):
+        assert (BUNDLE_ROOT / ext["source"] / "extension.yml").exists()
+    for preset in provides.get("presets", []):
+        assert (BUNDLE_ROOT / preset["source"] / "preset.yml").exists()
+
+
+def test_agentic_sdlc_trace_uses_self_contained_scripts():
+    """The agentic-sdlc preset's trace command must not depend on the removed
+    levelup extension; it uses preset-local scripts instead."""
+    trace_cmd = (
+        BUNDLE_ROOT
+        / "presets"
+        / "agentic-sdlc"
+        / "commands"
+        / "adlc.spec.trace.md"
     )
+    assert trace_cmd.exists()
+    content = trace_cmd.read_text(encoding="utf-8")
+    assert ".specify/presets/agentic-sdlc/scripts/bash/generate-trace.sh" in content
+    assert ".specify/extensions/levelup" not in content
 
-    # 3. Install the adlc-spec-kit bundle using the local bundle.yml
-    _run(
-        [specify_bin, "bundle", "install", str(bundle_repo_root / "bundle.yml")],
-        cwd=sandbox_project,
-    )
-    
-    # 4. Verify extensions are copied
-    assert (sandbox_project / ".specify" / "extensions" / "git").exists()
-    assert (sandbox_project / ".specify" / "extensions" / "tdd").exists()
-    assert (sandbox_project / ".specify" / "extensions" / "bug").exists()
-    assert (sandbox_project / ".specify" / "extensions" / "agent-context").exists()
-    
-    # 5. Verify presets are copied
-    assert (sandbox_project / ".specify" / "presets" / "agentic-sdlc").exists()
-    assert (sandbox_project / ".specify" / "presets" / "agentic-change").exists()
-    assert (sandbox_project / ".specify" / "presets" / "agentic-quick").exists()
-    
-    # 6. Verify that levelup is NOT present as an extension (deleted)
-    assert not (sandbox_project / ".specify" / "extensions" / "levelup").exists()
 
-    # 7. Verify that trace.md command in the bundle repo has the correct updated script path
-    local_trace_file = bundle_repo_root / "presets" / "agentic-sdlc" / "commands" / "adlc.spec.trace.md"
-    assert local_trace_file.exists()
-    local_trace_content = local_trace_file.read_text(encoding="utf-8")
-    assert ".specify/presets/agentic-sdlc/scripts/bash/generate-trace.sh" in local_trace_content
-    assert ".specify/extensions/levelup" not in local_trace_content
+def test_no_upstream_id_collisions():
+    """Bundle must not ship ids that collide with upstream's bundled extensions
+    (git, bug, agent-context), which the bundler resolves before catalog/source."""
+    import yaml
+
+    manifest = yaml.safe_load((BUNDLE_ROOT / "bundle.yml").read_text())
+    ext_ids = {e["id"] for e in manifest["provides"].get("extensions", [])}
+    collisions = ext_ids & {"git", "bug", "agent-context"}
+    assert not collisions, f"colliding extension ids with upstream: {collisions}"

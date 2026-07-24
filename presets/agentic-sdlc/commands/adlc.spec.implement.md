@@ -74,13 +74,13 @@ You **MUST** consider the user input before proceeding (if not empty).
   - Writing implementation files to root instead of feature directory
 
 2. **Worktree + DAG detection (conditional, off by default)**:
-   - Read `.specify/extensions/git/git-config.yml` (skip silently if missing or unparseable)
+   - Read `.specify/extensions/adlc-git/git-config.yml` (skip silently if missing or unparseable)
    - Extract `isolation_mode` value (`branch` or `worktree`; default `branch`)
    - **If `isolation_mode: branch` (default) or config missing**: skip this entire step; proceed to step 3. Execution continues with `tasks_meta.json` and `[SYNC]/[ASYNC]` markers driving scheduling.
    - **If `isolation_mode: worktree`**:
      - Verify you are inside a feature worktree:
-       - **Bash**: `bash .specify/extensions/git/scripts/bash/worktree-utils.sh is-in-worktree`
-       - **PowerShell**: `.specify/extensions/git/scripts/powershell/worktree-utils.ps1 is-in-worktree`
+       - **Bash**: `bash .specify/extensions/adlc-git/scripts/bash/worktree-utils.sh is-in-worktree`
+       - **PowerShell**: `.specify/extensions/adlc-git/scripts/powershell/worktree-utils.ps1 is-in-worktree`
      - Exit 0 (primary checkout): abort with message "Worktree mode requires running inside a feature worktree. Re-run this command from the WORKTREE_PATH returned by `git.feature --worktree`."
      - Exit 2 (inside a worktree): proceed
      - If `$FEATURE_DIR/tasks_dag.json` exists:

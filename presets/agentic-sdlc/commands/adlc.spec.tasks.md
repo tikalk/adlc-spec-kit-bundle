@@ -160,14 +160,14 @@ If working in a non-git repository:
    - Implementation strategy section (MVP first, incremental delivery)
 
 6.5. **Worktree-mode DAG generation (conditional, off by default)**:
-   - Read `.specify/extensions/git/git-config.yml` (skip silently if missing or unparseable)
+   - Read `.specify/extensions/adlc-git/git-config.yml` (skip silently if missing or unparseable)
    - Extract `isolation_mode` value (`branch` or `worktree`; default `branch`)
    - **If `isolation_mode: branch` (default) or config missing**: SKIP this step entirely (preserve upstream behavior)
    - **If `isolation_mode: worktree`**:
      - Determine feature branch name from `$FEATURE_DIR` (typically the leaf directory name, e.g., `001-user-auth`)
      - Run the shell-appropriate DAG generator:
-       - **Bash**: `bash .specify/extensions/git/scripts/bash/tasks-dag.sh generate --tasks-md "$FEATURE_DIR/tasks.md" --feature "<branch_name>" --dag "$FEATURE_DIR/tasks_dag.json"`
-       - **PowerShell**: `.specify/extensions/git/scripts/powershell/tasks-dag.ps1 generate -TasksMd "$FEATURE_DIR/tasks.md" -Feature "<branch_name>" -Dag "$FEATURE_DIR/tasks_dag.json"`
+       - **Bash**: `bash .specify/extensions/adlc-git/scripts/bash/tasks-dag.sh generate --tasks-md "$FEATURE_DIR/tasks.md" --feature "<branch_name>" --dag "$FEATURE_DIR/tasks_dag.json"`
+       - **PowerShell**: `.specify/extensions/adlc-git/scripts/powershell/tasks-dag.ps1 generate -TasksMd "$FEATURE_DIR/tasks.md" -Feature "<branch_name>" -Dag "$FEATURE_DIR/tasks_dag.json"`
      - Capture the JSON output; verify `ok: true`
      - If `ok: false`, log the error to stderr but continue (DAG is informational, not blocking)
    - If `isolation_mode` is set to an unknown value: WARN and SKIP

@@ -16,9 +16,9 @@ requires:
 
 provides:
   extensions:
-    - id: "git"
+    - id: "adlc-git"
       version: "1.8.0"
-      source: "extensions/git"
+      source: "extensions/adlc-git"
     - id: "tdd"
       version: "1.0.4"
       source: "extensions/tdd"
@@ -28,12 +28,9 @@ provides:
     - id: "evals"
       version: "1.1.1"
       source: "extensions/evals"
-    - id: "bug"
-      version: "1.0.0"
-      source: "extensions/bug"
-    - id: "agent-context"
+    - id: "adlc-agent-context"
       version: "1.3.0"
-      source: "extensions/agent-context"
+      source: "extensions/adlc-agent-context"
 
   presets:
     - id: "agentic-sdlc"
