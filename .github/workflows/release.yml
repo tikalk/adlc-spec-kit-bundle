@@ -1,0 +1,89 @@
+name: Release Bundle
+
+on:
+  push:
+    tags:
+      - 'adlc-spec-kit-bundle-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Run E2E Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest pyyaml
+
+      - name: Install Specify CLI (from Tikal Fork for full bundle/hooks integration)
+        run: |
+          python -m pip install uv
+          uv tool install agentic-sdlc-specify-cli --from git+https://github.com/tikalk/agentic-sdlc-spec-kit.git
+
+      - name: Run E2E Test Suite
+        run: |
+          pytest tests/
+
+  release:
+    name: Build and Create Release
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract version from tag
+        id: v
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          VERSION="${TAG#adlc-spec-kit-bundle-v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Update catalog version
+        run: |
+          VERSION="${{ steps.v.outputs.version }}"
+          python -c "
+          import json
+          with open('catalog.json', 'r') as f:
+              data = json.load(f)
+          data['bundles']['adlc-spec-kit']['version'] = '$VERSION'
+          with open('catalog.json', 'w') as f:
+              json.dump(data, f, indent=2)
+          "
+          git config --global user.name "GitHub Action"
+          git config --global user.email "action@github.com"
+          git commit -am "chore: bump catalog version to $VERSION [skip ci]" || true
+          git push origin HEAD:${{ github.ref_name }} --force || true
+
+      - name: Build Bundle Archive (Zip)
+        run: |
+          VERSION="${{ steps.v.outputs.version }}"
+          ZIP_NAME="adlc-spec-kit-bundle-${VERSION}.zip"
+          zip -r "$ZIP_NAME" extensions/ presets/ bundle.yml catalog.json LICENSE README.md
+
+      - name: Create GitHub Release
+        id: create_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          name: "ADLC Spec Kit Bundle v${{ steps.v.outputs.version }}"
+          files: |
+            adlc-spec-kit-bundle-${{ steps.v.outputs.version }}.zip
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
