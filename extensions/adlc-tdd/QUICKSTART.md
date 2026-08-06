@@ -13,7 +13,7 @@ Get started with Test-Driven Development in 5 minutes.
 ```bash
 # TDD extension is preinstalled by default
 specify extension list
-# Verify tdd appears in the list
+# Verify adlc-tdd appears in the list
 ```
 
 ## 5-Minute Tutorial
@@ -201,7 +201,7 @@ Check `.specify/extensions.yml`:
 ```yaml
 hooks:
   after_tasks:
-    - extension: tdd
+    - extension: adlc-tdd
       command: tdd.tasks
       enabled: true
 ```
@@ -234,7 +234,7 @@ Read the full [README.md](README.md) for:
 
 ```bash
 # List all TDD commands
-specify extension info tdd
+specify extension info adlc-tdd
 
 # Check installed extensions
 specify extension list

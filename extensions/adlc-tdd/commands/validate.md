@@ -1,7 +1,7 @@
 ---
 description: "Validate test quality and provide recommendations with scoring"
 scripts:
-  sh: .specify/extensions/tdd/scripts/bash/validate-test-quality.sh
+  sh: .specify/extensions/adlc-tdd/scripts/bash/validate-test-quality.sh
 tools:
   - bash
   - jq
@@ -197,7 +197,7 @@ echo "5. Follow AAA pattern: Arrange → Act → Assert"
 Load extension config and check against threshold:
 
 ```bash
-CONFIG_FILE=".specify/extensions/tdd/tdd-config.yml"
+CONFIG_FILE=".specify/extensions/adlc-tdd/tdd-config.yml"
 THRESHOLD=70
 
 if [ -f "$CONFIG_FILE" ]; then

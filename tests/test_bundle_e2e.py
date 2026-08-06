@@ -90,10 +90,11 @@ def test_agentic_sdlc_trace_uses_self_contained_scripts():
 
 def test_no_upstream_id_collisions():
     """Bundle must not ship ids that collide with upstream's bundled extensions
-    (git, bug, agent-context), which the bundler resolves before catalog/source."""
+    (git, bug, agent-context) or community catalog entries (tdd), which the
+    bundler resolves before catalog/source."""
     import yaml
 
     manifest = yaml.safe_load((BUNDLE_ROOT / "bundle.yml").read_text())
     ext_ids = {e["id"] for e in manifest["provides"].get("extensions", [])}
-    collisions = ext_ids & {"git", "bug", "agent-context"}
+    collisions = ext_ids & {"git", "bug", "agent-context", "tdd"}
     assert not collisions, f"colliding extension ids with upstream: {collisions}"

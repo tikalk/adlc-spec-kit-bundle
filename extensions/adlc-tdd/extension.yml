@@ -1,7 +1,7 @@
 schema_version: "1.0"
 
 extension:
-  id: "tdd"
+  id: "adlc-tdd"
   name: "TDD - Test-Driven Development Workflow"
   version: "1.0.4"
   description: "Strict RED→GREEN→REFACTOR TDD with increment-based and risk-based testing. Language auto-detection, hybrid test generation, test quality validation."

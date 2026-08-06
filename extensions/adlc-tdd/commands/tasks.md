@@ -1,8 +1,8 @@
 ---
 description: "Detect language/framework and generate hybrid TDD tests (increment-based + risk-based)"
 scripts:
-  sh: .specify/extensions/tdd/scripts/bash/detect-language.sh
-  ps: .specify/extensions/tdd/scripts/powershell/Detect-Language.ps1
+  sh: .specify/extensions/adlc-tdd/scripts/bash/detect-language.sh
+  ps: .specify/extensions/adlc-tdd/scripts/powershell/Detect-Language.ps1
 tools:
   - bash
   - jq
@@ -53,14 +53,14 @@ Run language detection script:
 {./scripts/bash/detect-language.sh}
 ```
 
-This will output language configuration to `.specify/extensions/tdd/language-detected.json`.
+This will output language configuration to `.specify/extensions/adlc-tdd/language-detected.json`.
 
 ## Load Configuration
 
 Load the detected language configuration:
 
 ```bash
-LANG_CONFIG=$(cat .specify/extensions/tdd/language-detected.json 2>/dev/null || echo '{}')
+LANG_CONFIG=$(cat .specify/extensions/adlc-tdd/language-detected.json 2>/dev/null || echo '{}')
 LANGUAGE=$(echo "$LANG_CONFIG" | jq -r '.language // "unknown"')
 FRAMEWORK=$(echo "$LANG_CONFIG" | jq -r '.framework // "pytest"')
 TEST_DIR=$(echo "$LANG_CONFIG" | jq -r '.test_directory // "tests/"')

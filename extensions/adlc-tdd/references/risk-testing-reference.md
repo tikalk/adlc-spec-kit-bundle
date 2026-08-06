@@ -213,10 +213,10 @@ The TDD extension automatically parses Risk Register from `spec.md`:
 
 ```bash
 # Risk tests generated automatically
-./extensions/tdd/scripts/bash/generate-risk-tests.sh spec.md
+./extensions/adlc-tdd/scripts/bash/generate-risk-tests.sh spec.md
 
 # Or via PowerShell
-./extensions/tdd/scripts/powershell/Generate-RiskTests.ps1 -SpecFile spec.md
+./extensions/adlc-tdd/scripts/powershell/Generate-RiskTests.ps1 -SpecFile spec.md
 ```
 
 This generates markdown tasks that are appended to `tasks.md` under each User Story section.
