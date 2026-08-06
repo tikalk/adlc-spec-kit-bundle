@@ -155,7 +155,7 @@ Good test quality
 Triggered when spec workflow artifacts exist:
 - `tasks.md` with TDD increments
 - `increment-state.json`
-- `.specify/extensions/tdd/language-detected.json`
+- `.specify/extensions/adlc-tdd/language-detected.json`
 
 Uses file-based state persistence. Resume anytime by running commands.
 
@@ -272,7 +272,7 @@ When `enabled: false`, all TDD extension hooks are automatically skipped downstr
 
 ### Extension Config (Optional)
 
-**In `.specify/extensions/tdd/tdd-config.yml`:**
+**In `.specify/extensions/adlc-tdd/tdd-config.yml`:**
 
 ```yaml
 strategy: hybrid  # increment-only, risk-only, hybrid

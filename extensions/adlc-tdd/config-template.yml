@@ -17,7 +17,7 @@ test_analysis:
 
 # State Persistence
 persist_state: true
-state_file: ".specify/extensions/tdd/increment-state.json"
+state_file: ".specify/extensions/adlc-tdd/increment-state.json"
 
 # Execution Behavior
 auto_continue: false  # Pause at RED/GREEN phases for review

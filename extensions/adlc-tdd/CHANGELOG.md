@@ -39,7 +39,7 @@ All notable changes to the TDD Extension will be documented in this file.
 ### Fixed
 
 - **Script path resolution**: Fixed session execution failures by using fully-qualified paths in command files
-  - Changed from relative `scripts/bash/` to `.specify/extensions/tdd/scripts/bash/`
+  - Changed from relative `scripts/bash/` to `.specify/extensions/adlc-tdd/scripts/bash/`
 
 ## [1.0.0] - 2026-03-07
 

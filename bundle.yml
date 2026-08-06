@@ -3,9 +3,9 @@ schema_version: "1.0"
 bundle:
   id: "adlc-spec-kit"
   name: "ADLC Spec Kit Bundle"
-  version: "1.0.1"
+  version: "1.0.2"
   role: "developer"
-  description: "Agentic SDLC extensions and presets for upstream spec-kit. Provides git worktree workflow, TDD, EDD, and agent-context management. Pair with adlc-team-skills for full domain workflows (architect, product, levelup, team, mission-brief)."
+  description: "Agentic SDLC extensions and presets for upstream spec-kit. Provides git worktree workflow, TDD, EDD, and agent-context management. Pair with adlc-team-skills for full domain workflows (architect, product, levelup, team, mission-brief, evals, tech-radar, workspace)."
   author: "Agentic SDLC Team"
   repository: "https://github.com/tikalk/adlc-spec-kit-bundle"
   license: "MIT"
@@ -17,11 +17,11 @@ requires:
 provides:
   extensions:
     - id: "adlc-git"
-      version: "1.8.0"
+      version: "1.8.1"
       source: "extensions/adlc-git"
-    - id: "tdd"
+    - id: "adlc-tdd"
       version: "1.0.4"
-      source: "extensions/tdd"
+      source: "extensions/adlc-tdd"
     - id: "edd"
       version: "1.1.0"
       source: "extensions/edd"
@@ -31,7 +31,7 @@ provides:
 
   presets:
     - id: "agentic-sdlc"
-      version: "1.6.5"
+      version: "1.6.6"
       source: "presets/agentic-sdlc"
       priority: 1
       strategy: "append"
@@ -50,8 +50,8 @@ companion:
   skills:
     - name: "adlc-team-skills"
       repository: "https://github.com/tikalk/adlc-team-skills"
-      install: "npx skills add tikalk/adlc-team-skills -a <agent>"
-      note: "Native Agent Skills for architect, product, levelup, team, and mission-brief workflows"
+      install: "npx adlc-skills-cli add tikalk/adlc-team-skills -a <agent>  # skills + slash commands + session_start events"
+      note: "Native Agent Skills for architect, product, levelup, team, mission-brief, evals, tech-radar, and workspace workflows"
 
 tags:
   - "agentic-sdlc"

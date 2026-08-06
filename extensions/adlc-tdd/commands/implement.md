@@ -1,7 +1,7 @@
 ---
 description: "Execute RED→GREEN→REFACTOR cycle for each TDD increment"
 scripts:
-  sh: .specify/extensions/tdd/scripts/bash/decompose-feature.sh
+  sh: .specify/extensions/adlc-tdd/scripts/bash/decompose-feature.sh
 tools:
   - bash
   - jq
@@ -22,7 +22,7 @@ Determine the execution context by checking for spec workflow artifacts.
 
 Look for TDD state files in the project:
 - `increment-state.json` (persisted TDD state from previous runs)
-- `.specify/extensions/tdd/language-detected.json` (language detection already ran)
+- `.specify/extensions/adlc-tdd/language-detected.json` (language detection already ran)
 - `tasks.md` with TDD increment entries (e.g., `TDD-001`, `TDD-R01`)
 
 ### Context Decision
@@ -44,7 +44,7 @@ When called without prior `tdd.tasks` execution and no spec artifacts exist.
 Run the language detection script (results captured in-session):
 
 ```bash
-{.specify/extensions/tdd/scripts/bash/detect-language.sh}
+{.specify/extensions/adlc-tdd/scripts/bash/detect-language.sh}
 ```
 
 Capture the detected configuration without requiring the JSON file to persist:
@@ -193,7 +193,7 @@ echo "Current increment: $CURRENT"
 ## Load Language Config
 
 ```bash
-LANG_CONFIG=$(cat .specify/extensions/tdd/language-detected.json 2>/dev/null || echo '{}')
+LANG_CONFIG=$(cat .specify/extensions/adlc-tdd/language-detected.json 2>/dev/null || echo '{}')
 LANGUAGE=$(echo "$LANG_CONFIG" | jq -r '.language // "python"')
 FRAMEWORK=$(echo "$LANG_CONFIG" | jq -r '.framework // "pytest"')
 TEST_DIR=$(echo "$LANG_CONFIG" | jq -r '.test_directory // "tests/"')
